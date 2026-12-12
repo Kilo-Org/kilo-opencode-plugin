@@ -13,6 +13,10 @@ interface Registration {
   readonly label: unknown
 }
 
+interface FakeEditor {
+  readonly method: { readonly update: (registration: Registration) => void }
+}
+
 describe("Kilo OpenCode plugin", () => {
   test("defines a plugin with id kilo-oauth", () => {
     expect(plugin.id).toBe("kilo-oauth")
@@ -21,16 +25,16 @@ describe("Kilo OpenCode plugin", () => {
 
   test("registers browser and device OAuth methods on the kilo integration", async () => {
     const registrations: Registration[] = []
-    const editor = {
+    const editor: FakeEditor = {
       method: {
-        update: (registration: Registration) => {
+        update: (registration) => {
           registrations.push(registration)
         },
       },
     }
     const host = {
       integration: {
-        transform: (callback: (editor: typeof editor) => void) =>
+        transform: (callback: (editor: FakeEditor) => void) =>
           Effect.sync(() => {
             callback(editor)
             return { dispose: Effect.void }

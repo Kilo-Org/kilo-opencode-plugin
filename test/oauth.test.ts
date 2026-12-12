@@ -21,6 +21,8 @@ const makeRun = <R, E2>(layer: Layer.Layer<R, E2>) =>
 const live = makeRun(TestConsole.layer)
 const virtual = makeRun(Layer.mergeAll(TestConsole.layer, TestClock.layer()))
 
+const errorMessage = (error: unknown) => (error instanceof Error ? error.message : String(error))
+
 const tokens = () =>
   Response.json({
     access_token: "not-an-inference-token",
@@ -147,10 +149,10 @@ describe("browser flow", () => {
         const submit = login.submit ?? (yield* Effect.die(new Error("expected a submit callback")))
         const otherListener = new URL(callback)
         otherListener.pathname = "/wrong-path"
-        expect((yield* submit(otherListener.href).pipe(Effect.flip)).message).toContain("callback URL")
+        expect(errorMessage(yield* submit(otherListener.href).pipe(Effect.flip))).toContain("callback URL")
         const otherOrigin = new URL(callback)
         otherOrigin.hostname = "localhost"
-        expect((yield* submit(otherOrigin.href).pipe(Effect.flip)).message).toContain("callback URL")
+        expect(errorMessage(yield* submit(otherOrigin.href).pipe(Effect.flip))).toContain("callback URL")
         expect(requests).toEqual([])
 
         const first = yield* Effect.promise(() => fetch(callback)).pipe(Effect.forkScoped)
@@ -188,7 +190,6 @@ describe("browser flow", () => {
         expect(exchange.request.headers.get("dpop")).toBeNull()
         expect(requests[1]!.request.headers.get("authorization")).toBe("Bearer profile")
       }),
-      15_000,
     ))
 
   for (const [parameter, name, viaSubmit] of [
@@ -208,10 +209,9 @@ describe("browser flow", () => {
             const submit = login.submit ?? (yield* Effect.die(new Error("expected a submit callback")))
             yield* submit(callback.href)
           } else expect((yield* Effect.promise(() => fetch(callback))).status).toBe(400)
-          expect((yield* Fiber.join(waiter)).message).toContain(parameter === "iss" ? "issuer" : "state")
+          expect(errorMessage(yield* Fiber.join(waiter))).toContain(parameter === "iss" ? "issuer" : "state")
           expect(requests).toEqual([])
         }),
-        15_000,
       ))
   }
 
@@ -223,13 +223,12 @@ describe("browser flow", () => {
         const submit = login.submit ?? (yield* Effect.die(new Error("expected a submit callback")))
         const wrongState = new URL(callback)
         wrongState.searchParams.set("state", "other-attempt")
-        expect((yield* submit(wrongState.href).pipe(Effect.flip)).message).toContain("different sign-in")
+        expect(errorMessage(yield* submit(wrongState.href).pipe(Effect.flip))).toContain("different sign-in")
         yield* submit(callback.href)
         const value = yield* login.callback
         expect(value).toMatchObject({ access: "inference", refresh: "refresh" })
         expect(requests).toHaveLength(2)
       }),
-      15_000,
     ))
 
   test("keeps the saved inference grant when the profile cannot be loaded", () =>
@@ -247,7 +246,6 @@ describe("browser flow", () => {
         expect(value.metadata?.label).toBeUndefined()
         expect(requests).toHaveLength(2)
       }),
-      15_000,
     ))
 })
 
@@ -308,8 +306,8 @@ describe("device flow", () => {
           const result = yield* login.callback.pipe(Effect.flip, Effect.forkScoped)
           yield* TestClock.adjust("20 seconds")
           const error = yield* Fiber.join(result)
-          expect(error.message).toMatch(/Start a new sign-in/)
-          expect(error.message).not.toContain("remote failure body")
+          expect(errorMessage(error)).toMatch(/Start a new sign-in/)
+          expect(errorMessage(error)).not.toContain("remote failure body")
           expect(requests).toHaveLength(2)
         }),
       ))

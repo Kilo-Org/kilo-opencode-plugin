@@ -16,7 +16,7 @@ Pin a version for reproducible installs:
 
 ```jsonc
 {
-  "plugins": ["@kilocode/opencode-plugin@0.1.0"]
+  "plugins": ["@kilocode/opencode-plugin@0.1.1"]
 }
 ```
 

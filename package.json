@@ -1,6 +1,6 @@
 {
   "name": "@kilocode/opencode-plugin",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Kilo sign-in for OpenCode: browser PKCE and device-code OAuth 2.1 against Kilo UTS, with automatic refresh rotation.",
   "type": "module",
   "license": "MIT",

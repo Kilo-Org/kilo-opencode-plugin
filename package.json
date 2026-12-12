@@ -1,0 +1,40 @@
+{
+  "name": "@kilocode/opencode-plugin",
+  "version": "0.1.0",
+  "description": "Kilo sign-in for OpenCode: browser PKCE and device-code OAuth 2.1 against Kilo UTS, with automatic refresh rotation.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Kilo",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Kilo-Org/kilo-opencode-plugin.git"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "peerDependencies": {
+    "@opencode/plugin": ">=2.0.0",
+    "effect": "^4.0.0"
+  },
+  "devDependencies": {
+    "@opencode/plugin": "2.5.1",
+    "@types/bun": "1.4.3",
+    "@types/node": "24.10.1",
+    "effect": "4.1.0",
+    "typescript": "5.9.3"
+  }
+}
